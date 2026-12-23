@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use PM-Twin, please cite the exact release version you used."
+title: "PM-Twin: An AI-Driven Digital-Twin Prototype for Predictive Maintenance"
+version: 0.1.0-alpha
+type: software
+license: Apache-2.0
+authors:
+  - family-names: Farhangian
+    given-names: Sina
+abstract: >-
+  PM-Twin is an experimental engineering prototype combining a controlled
+  simulation of four virtual CNC machines, machine-learning-based failure-risk
+  estimation, maintenance policies, SQLite persistence, and a local Persian
+  right-to-left dashboard.
+keywords:
+  - predictive maintenance
+  - digital twin
+  - industrial artificial intelligence
+  - machine learning
+  - CNC simulation

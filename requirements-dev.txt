@@ -1,0 +1,4 @@
+-r requirements.txt
+
+# Data Analysis and Visualization
+matplotlib==3.11.2

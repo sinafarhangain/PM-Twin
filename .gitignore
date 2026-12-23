@@ -1,0 +1,63 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local databases and SQLite sidecars
+data/*.db
+data/*.db-*
+data/*.sqlite
+data/*.sqlite3
+data/*.sqlite-*
+*.db-wal
+*.db-shm
+
+# Generated datasets (keep the original UCI source dataset)
+data/train.csv
+data/test.csv
+!data/ai4i2020.csv
+
+# Logs, temporary files, backups and archives
+*.log
+docs/live_log.txt
+*.tmp
+*.bak
+*.backup
+*.old
+*~
+*.rar
+*.zip
+
+# Build and packaging output
+build/
+dist/
+*.egg-info/
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+# Deprecated legacy application entrypoints
+/app/main.py
+/src/main.py
+/src/live.py
