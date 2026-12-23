@@ -63,7 +63,7 @@ class EngineTestCase(unittest.TestCase):
             repair_mode=repair_mode, failure_detector=failure_detector,
         )
 
-    def test_automatic_mode_matches_legacy_policy_for_sensor_risk_status_and_events(self):
+    def test_automatic_mode_matches_reference_policy_for_sensor_risk_status_and_events(self):
         n_steps = 100
         predictor = DummyPredictor("rising")
         engine = SimulationEngine(
@@ -83,9 +83,9 @@ class EngineTestCase(unittest.TestCase):
         for i in range(n_steps):
             frame = sensor_frame(TYPES, torque[i], rpm[i], air[i], process[i], wear)
             risk = reference_predictor.predict_proba(frame[FEATURES])[:, 1]
-            act = risk >= 0.31
-            failed = has_failed(frame, limits[tool, np.arange(4)]) & ~act
-            status = np.select([act, risk >= 0.1], ["Critical", "Warning"], "Normal")
+            failed = has_failed(frame, limits[tool, np.arange(4)])
+            act = (risk >= 0.31) & ~failed
+            status = np.select([risk >= 0.31, risk >= 0.1], ["Critical", "Warning"], "Normal")
             event = np.select([act, failed], ["maintenance", "failure"], "")
             for j in range(4):
                 expected.append((i, j + 1, float(risk[j]), str(status[j]), str(event[j]), float(wear[j])))

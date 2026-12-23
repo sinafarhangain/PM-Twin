@@ -202,6 +202,10 @@ been tested.
 
 ## 9. Limitations and responsible use
 
+-   The classifier scores the current reading; it does not forecast a future
+    failure. Most alerts coincide with a failure condition that is already true,
+    so in the simulated policy experiment (20 seeds, 500 steps) the model-based
+    policy costs about the same as purely corrective maintenance.
 -   The source dataset is synthetic and may not represent the
     distributions, failure mechanisms, sensor quality, or operating
     conditions of real industrial equipment.

@@ -37,7 +37,9 @@ def run(policy, wear_limit=190, n_seeds=20, n_steps=500, model_bundle=None):
             act = model.predict_proba(df[model_bundle["features"]])[:, 1] >= model_bundle["threshold"]
         elif policy != "corrective":
             raise ValueError(f"Unknown maintenance policy: {policy}")
-        failed = has_failed(df, limits[tool, np.arange(n)]) & ~act
+        # An alert on an already failed reading prevents nothing.
+        failed = has_failed(df, limits[tool, np.arange(n)])
+        act &= ~failed
         failures += failed
         actions += act
         replaced = act | failed

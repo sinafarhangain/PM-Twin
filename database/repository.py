@@ -285,7 +285,7 @@ class SQLiteRepository:
                          event["trigger_reason"], event["repair_mode"], event["wear_before"],
                          event["tool_index_before"], event.get("operator"), now),
                     )
-                    if event["machine_id"] not in repaired_before_reading:
+                    if event["trigger_reason"] != "repair_mode_changed_to_automatic":
                         self._resolve_alerts(con, run_id, event["machine_id"])
 
                 cur = con.execute(

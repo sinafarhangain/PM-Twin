@@ -59,7 +59,7 @@ def main() -> int:
                     row["status"], row["event"], row["wear"],
                 ))
 
-        # Re-run the exact legacy live.py policy in memory as a regression oracle.
+        # Re-run the legacy live.py policy, with corrected failure accounting, in memory as a regression oracle.
         torque, rpm, air, process, limits = make_loads(n_steps, 4, seed=seed)
         wear = np.zeros(4)
         tool = np.zeros(4, dtype=int)
@@ -68,9 +68,9 @@ def main() -> int:
         for step in range(n_steps):
             frame = sensor_frame(TYPES, torque[step], rpm[step], air[step], process[step], wear)
             risk = model.predict_proba(frame[features])[:, 1]
-            action = risk >= threshold
-            failed = has_failed(frame, limits[tool, np.arange(4)]) & ~action
-            status = np.select([action, risk >= 0.1], ["Critical", "Warning"], "Normal")
+            failed = has_failed(frame, limits[tool, np.arange(4)])
+            action = (risk >= threshold) & ~failed
+            status = np.select([risk >= threshold, risk >= 0.1], ["Critical", "Warning"], "Normal")
             event = np.select([action, failed], ["maintenance", "failure"], "")
             for machine_index in range(4):
                 legacy_rows.append((

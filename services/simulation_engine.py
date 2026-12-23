@@ -200,9 +200,12 @@ class SimulationEngine:
             # A switch from manual to automatic takes effect at this step. Any
             # already-pending action is handled before new sensor acquisition.
             pre_repaired_ids: set[int] = set()
+            pre_corrected_ids: set[int] = set()
             if self.repair_mode is RepairMode.AUTOMATIC:
                 for state in next_states.values():
                     if state.pending_maintenance:
+                        if state.pending_maintenance == "corrective":
+                            pre_corrected_ids.add(state.machine_id)
                         maintenance_events.append(self._repair_state(
                             state,
                             maintenance_type=state.pending_maintenance,
@@ -248,11 +251,22 @@ class SimulationEngine:
                     tool_index_before = state.tool_index
                     previous_alert_level = state.last_alert_level
 
-                    # Preserve the legacy automatic policy's precedence exactly:
-                    # predictive action takes precedence over a simultaneous
-                    # physical-failure flag. Manual mode must not mask a real failure.
+                    # A failure condition that is already true is a failure, even
+                    # if the model alerts on the same reading: nothing was
+                    # prevented, so it is recorded as a corrective repair.
                     if self.repair_mode is RepairMode.AUTOMATIC:
-                        if machine_id in pre_repaired_ids:
+                        # One corrective record per machine and step is allowed.
+                        new_failure = failed and machine_id not in pre_corrected_ids
+                        if new_failure:
+                            status, event = self._risk_status(risk), "failure"
+                            maintenance_events.append(self._repair_state(
+                                state, "corrective", "physical_failure", RepairMode.AUTOMATIC, None
+                            ))
+                            alerts.append(self._alert(
+                                machine_id, "machine_failure", "critical", risk,
+                                "خرابی فیزیکی تشخیص داده شد و تعمیر اصلاحی خودکار اجرا شد.",
+                            ))
+                        elif machine_id in pre_repaired_ids:
                             # Avoid a duplicate same-step repair after a pending
                             # manual action was converted to automatic mode.
                             status, event = self._risk_status(risk), "maintenance"
@@ -267,18 +281,6 @@ class SimulationEngine:
                                     machine_id, "predictive_maintenance", "critical", risk,
                                     "تعمیر پیشگیرانه به‌صورت خودکار اجرا شد.",
                                 ))
-                        elif failed:
-                            # Keep the legacy reading-status classification based on
-                            # model risk; the physical failure is represented by the
-                            # separate event and corrective-maintenance record.
-                            status, event = self._risk_status(risk), "failure"
-                            maintenance_events.append(self._repair_state(
-                                state, "corrective", "physical_failure", RepairMode.AUTOMATIC, None
-                            ))
-                            alerts.append(self._alert(
-                                machine_id, "machine_failure", "critical", risk,
-                                "خرابی فیزیکی تشخیص داده شد و تعمیر اصلاحی خودکار اجرا شد.",
-                            ))
                         else:
                             status = self._risk_status(risk)
                             event = ""

@@ -9,6 +9,9 @@ The project is currently in pre-release development. The first public tag is pla
 - Prepare public repository metadata and contribution guidance.
 - Define runtime and development dependency groups.
 - Add a pre-publication repository safety check.
+- **Changes results:** a failure condition that is already true is now recorded as a
+  corrective repair, even if the model alerts on the same reading. Maintenance
+  counts from earlier runs and experiments are not comparable.
 - Resolve a machine's open alerts when its repair is recorded.
 - Reject maintenance approval on stopped, completed or failed runs.
 - Mark readings taken before a repair as stale in the dashboard.
