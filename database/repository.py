@@ -256,6 +256,15 @@ class SQLiteRepository:
                          if last_reading is not None else None, now),
                     )
 
+                # A repair made before this step's sensor reading closes only the
+                # older alerts; alerts raised for the new tool must stay open.
+                repaired_before_reading = {
+                    event["machine_id"] for event in maintenance_events
+                    if event["trigger_reason"] == "repair_mode_changed_to_automatic"
+                }
+                for machine_id in repaired_before_reading:
+                    self._resolve_alerts(con, run_id, machine_id)
+
                 for alert in alerts:
                     con.execute(
                         """INSERT INTO alerts
@@ -276,6 +285,8 @@ class SQLiteRepository:
                          event["trigger_reason"], event["repair_mode"], event["wear_before"],
                          event["tool_index_before"], event.get("operator"), now),
                     )
+                    if event["machine_id"] not in repaired_before_reading:
+                        self._resolve_alerts(con, run_id, event["machine_id"])
 
                 cur = con.execute(
                     "UPDATE simulation_runs SET current_step=?, status='running' WHERE run_id=?",
@@ -309,6 +320,36 @@ class SQLiteRepository:
             except Exception:
                 con.rollback()
                 raise
+
+    @staticmethod
+    def _resolve_alerts(con: sqlite3.Connection, run_id: str, machine_id: int) -> None:
+        """Close a repaired machine's alerts inside the caller's transaction."""
+        con.execute(
+            "UPDATE alerts SET status='resolved' "
+            "WHERE run_id=? AND machine_id=? AND status!='resolved'",
+            (run_id, machine_id),
+        )
+
+    def close_interrupted_runs(self) -> int:
+        """Mark runs left unfinished by a previous process as stopped.
+
+        Call once at application startup, before any new run is created.
+        """
+        with self._connection() as con:
+            self._begin(con)
+            try:
+                cur = con.execute(
+                    """UPDATE simulation_runs
+                    SET status='stopped', completed_at=?,
+                        error_message='interrupted: application restarted'
+                    WHERE status IN ('running','paused')""",
+                    (utc_now(),),
+                )
+                con.commit()
+            except Exception:
+                con.rollback()
+                raise
+            return cur.rowcount
 
     def record_setting(self, run_id: str, effective_step: int, key: str, value: str) -> None:
         now = utc_now()
@@ -358,6 +399,7 @@ class SQLiteRepository:
                 )
                 if cur.rowcount != 1:
                     raise RuntimeError("Machine state is missing; maintenance was not committed")
+                self._resolve_alerts(con, run_id, state["machine_id"])
                 con.commit()
             except Exception:
                 con.rollback()

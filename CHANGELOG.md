@@ -9,3 +9,8 @@ The project is currently in pre-release development. The first public tag is pla
 - Prepare public repository metadata and contribution guidance.
 - Define runtime and development dependency groups.
 - Add a pre-publication repository safety check.
+- Resolve a machine's open alerts when its repair is recorded.
+- Reject maintenance approval on stopped, completed or failed runs.
+- Mark readings taken before a repair as stale in the dashboard.
+- Close runs interrupted by an application restart.
+- Fix CI: pin Ubuntu 24.04 and update the checkout and Python actions.

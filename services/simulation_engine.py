@@ -19,6 +19,12 @@ from database.repository import SQLiteRepository
 from src.simulator import TYPES, WEAR_STEP, has_failed, make_loads, sensor_frame
 
 
+def reading_predates_repair(state: dict[str, Any]) -> bool:
+    """True when the stored reading and risk belong to an already replaced tool."""
+    reading = state.get("last_reading")
+    return bool(reading) and reading["tool_index"] != state["tool_index"]
+
+
 class Predictor(Protocol):
     def predict_proba(self, X: pd.DataFrame) -> np.ndarray: ...
 
@@ -368,6 +374,9 @@ class SimulationEngine:
                 raise SimulationError("No active simulation run")
             if machine_id not in self.states:
                 raise ValueError(f"Unknown machine id: {machine_id}")
+            run = self.repository.get_run(self.run_id)
+            if not run or run["status"] not in {"running", "paused"}:
+                raise SimulationError("The run is closed; its history can no longer change")
             state = self.states[machine_id]
             if state.pending_maintenance is None:
                 raise MaintenanceNotPending(f"Machine {machine_id} has no pending maintenance")

@@ -21,7 +21,11 @@ if str(ROOT) not in sys.path:
 from database.repository import SQLiteRepository  # noqa: E402
 from services.model_loader import load_model_bundle  # noqa: E402
 from services.simulation_controller import SimulationController  # noqa: E402
-from services.simulation_engine import RepairMode, SimulationEngine  # noqa: E402
+from services.simulation_engine import (  # noqa: E402
+    RepairMode,
+    SimulationEngine,
+    reading_predates_repair,
+)
 from src.simulator import TYPES  # noqa: E402
 
 
@@ -38,6 +42,7 @@ def get_runtime() -> dict[str, Any]:
     if _runtime is None:
         bundle = load_model_bundle(MODEL_PATH)
         repository = SQLiteRepository(DB)  # creates only PM-Twin namespaced tables
+        repository.close_interrupted_runs()
         engine = SimulationEngine(
             predictor=bundle["model"],
             features=bundle["features"],
@@ -177,6 +182,8 @@ def machine_status(state: dict | None, threshold: float) -> tuple[str, str]:
         return "تعمیر پیشگیرانه در انتظار تأیید", "#e7ad4d"
     if pending == "corrective":
         return "تعمیر اصلاحی در انتظار تأیید", "#ef6b61"
+    if reading_predates_repair(state):
+        return "تعمیر شد؛ منتظر قرائت جدید", "#8293a5"
     risk = float(state.get("last_risk") or 0.0)
     if risk >= threshold:
         return "بحرانی", "#ef6b61"
@@ -707,10 +714,17 @@ class Dashboard:
             value = reading.get(key) if reading else None
             label.text = f"{fmt_value(value, decimals[key])} {units[key]}".strip() if value is not None else "—"
 
-        if state and state.get("pending_maintenance"):
+        run_open = self.controller.snapshot().get("controller_state") in {"running", "paused"}
+        if state and state.get("pending_maintenance") and not run_open:
+            self.detail_pending.text = "این اجرا بسته شده است؛ تعمیر معطل‌مانده دیگر قابل ثبت نیست."
+            self.approve_button.set_visibility(False)
+        elif state and state.get("pending_maintenance"):
             kind = "پیشگیرانه" if state["pending_maintenance"] == "preventive" else "اصلاحی"
             self.detail_pending.text = f"تعمیر {kind} برای این دستگاه در انتظار تأیید اپراتور است."
             self.approve_button.set_visibility(True)
+        elif state and reading_predates_repair(state):
+            self.detail_pending.text = "ریسک و داده‌های نمایش‌داده‌شده مربوط به قبل از تعمیر هستند."
+            self.approve_button.set_visibility(False)
         elif state and state.get("status") == "stopped":
             self.detail_pending.text = "دستگاه متوقف است؛ تعمیر آن باید توسط اپراتور تأیید شود."
             self.approve_button.set_visibility(False)
