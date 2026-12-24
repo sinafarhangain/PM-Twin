@@ -4,7 +4,7 @@
 
 **Created and maintained by Sina Farhangian** · [GitHub: @sinafarhangain](https://github.com/sinafarhangain)
 
-PM-Twin combines a controlled simulation of four virtual CNC machines, a Random Forest-based failure-risk estimator, maintenance policies, SQLite persistence, and a Persian RTL NiceGUI dashboard.
+PM-Twin combines a controlled simulation of four virtual CNC machines, a Random Forest-based failure-risk estimator, maintenance policies, SQLite persistence, and a bilingual (Persian RTL / English) NiceGUI dashboard.
 
 > **Project status:** experimental engineering prototype (`0.1.0-alpha`). The current release uses simulated machine data. It is not connected to physical PLCs or live factory sensors and must not be used as a safety-critical or production maintenance system.
 
@@ -15,13 +15,13 @@ PM-Twin combines a controlled simulation of four virtual CNC machines, a Random 
 - Uses a pre-trained Random Forest model to estimate a failure-class score.
 - Supports manual and automatic maintenance policies in the simulation.
 - Persists simulation runs, readings, alerts, and maintenance events in SQLite.
-- Provides a Persian, right-to-left NiceGUI dashboard for local use.
+- Provides a local NiceGUI dashboard in Persian (right-to-left) or English, chosen on entry, with a trend chart for the selected machine.
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    UI[Persian NiceGUI dashboard] --> C[Async simulation controller]
+    UI[Persian / English NiceGUI dashboard] --> C[Async simulation controller]
     C --> E[Simulation engine]
     E --> F[Feature engineering]
     F --> M[Random Forest model]
@@ -102,7 +102,7 @@ python scripts\check_public_release.py
 - [ ] Stronger simulation dynamics and scenario validation
 - [ ] Remaining useful life research prototype
 - [ ] Optional industrial data adapters (e.g. OPC UA / MQTT)
-- [ ] English interface alongside Persian RTL
+- [x] English interface alongside Persian RTL
 
 ## Contributing
 
