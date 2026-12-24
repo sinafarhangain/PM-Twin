@@ -422,6 +422,16 @@ class SQLiteRepository:
             result.append(item)
         return result
 
+    def get_machine_history(self, run_id: str, machine_id: int, limit: int = 200) -> list[dict[str, Any]]:
+        """Latest readings of one machine, oldest first. Read-only."""
+        with self._connection() as con:
+            rows = con.execute(
+                """SELECT step, risk, torque, rpm, wear, process_temp FROM simulation_readings
+                   WHERE run_id=? AND machine_id=? ORDER BY step DESC LIMIT ?""",
+                (run_id, machine_id, limit),
+            ).fetchall()
+        return [dict(row) for row in reversed(rows)]
+
     def counts(self) -> dict[str, int]:
         tables = ("simulation_runs", "simulation_readings", "machine_states", "alerts", "maintenance_events")
         with self._connection() as con:

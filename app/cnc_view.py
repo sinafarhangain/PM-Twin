@@ -1,7 +1,7 @@
 """Visual layer for the CNC machines. Changes presentation only."""
 from nicegui import ui
 
-LAMPS = ("#ef6b61", "#e7ad4d", "#42bd8b")  # red, amber, green (same as dashboard)
+LAMPS = ("#E5484D", "#F2B134", "#9AA7B2")  # red, amber, neutral (same as dashboard)
 
 
 def mill_svg(color: str, machine_type: str) -> str:
@@ -21,7 +21,7 @@ def mill_svg(color: str, machine_type: str) -> str:
         for i, (x, y) in enumerate(((-22, -10), (-16, 7), (19, -12), (24, 5), (10, -17)))
     )
     return f"""
-<svg class="cnc" viewBox="0 0 320 194" role="img" aria-label="ماشین فرز CNC">
+<svg class="cnc" viewBox="0 0 320 194" role="img" aria-label="CNC">
 <defs>
  <linearGradient id="cncBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5dde2"/><stop offset="1" stop-color="#8799a5"/></linearGradient>
  <linearGradient id="cncMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d7380"/><stop offset=".45" stop-color="#cbd7de"/><stop offset="1" stop-color="#4c606d"/></linearGradient>
